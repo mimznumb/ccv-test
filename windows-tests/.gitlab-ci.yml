@@ -1,0 +1,38 @@
+stages:
+  - build
+
+
+java-job:
+  image: maven:3.8-openjdk-11
+  stage: build
+  script:
+    - echo "Test connection"
+    - pwsh -Command "Write-Output 'Running on host:'; hostname; Write-Output 'PowerShell Version:'; (Get-Host).Version"
+  tags:
+    - ccv-test-runner
+
+test-job1:
+  stage: test
+  script:
+    - echo "This job tests something"
+    - pwsh -Command "Write-Output 'Running on host:'; hostname; Write-Output 'PowerShell Version:'; (Get-Host).Version"
+  tags:
+    - ccv-test-runner
+
+test-job2:
+  stage: test
+  script:
+    - echo "This job tests something, but takes more time than test-job1."
+    - echo "After the echo commands complete, it runs the sleep command for 20 seconds"
+    - pwsh -Command "Start-Sleep -Seconds 20; Write-Output 'Running on host:'; hostname; Write-Output 'PowerShell Version:'; (Get-Host).Version"
+  tags:
+    - ccv-test-runner
+
+deploy-prod:
+  stage: deploy
+  script:
+    - echo "This job deploys something from the $CI_COMMIT_BRANCH branch."
+    - pwsh -Command "Write-Output 'Running on host:'; hostname; Write-Output 'PowerShell Version:'; (Get-Host).Version"
+  environment: test
+  tags:
+    - ccv-test-runner
